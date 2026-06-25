@@ -55,31 +55,35 @@ Tapping an artist:
 > playback — which needs neither `preview_url` nor user login. "Most famous song" is
 > therefore approximated by search relevance (popularity ranking is no longer exposed).
 
-## Deploy (Cloudflare Pages)
+## Deploy (Vercel)
 
 The app is a static SPA plus one serverless function. In production the token
-proxy is served by [`functions/api/spotify-token.js`](functions/api/spotify-token.js)
-(a Pages Function — same logic and env names as the dev proxy, so the frontend is
-identical). The client secret stays server-side; the bundle never contains it.
+proxy is served by [`api/spotify-token.js`](api/spotify-token.js) (a Vercel
+Serverless Function — same logic and env names as the dev proxy, so the frontend
+is identical). The client secret stays server-side; the bundle never contains it.
 
-1. Push this repo to GitHub.
-2. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**.
-3. Build settings:
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - (`functions/` at the repo root is auto-detected — no extra config.)
-4. **Settings → Environment variables** — add, marked as **Secret/encrypted**:
-   - `SPOTIFY_CLIENT_ID`
-   - `SPOTIFY_CLIENT_SECRET`
-   - `SPOTIFY_MARKET` = `BE` (optional)
-5. Deploy. Inline playback works; with no env vars set it cleanly falls back to
-   "open in Spotify".
+Vercel auto-detects the Vite preset; the defaults are correct — **don't override**:
 
-Cost: comfortably within Cloudflare Pages' free tier (the function is hit roughly
-once per hour per visitor, since the browser caches the token until it expires).
+| Setting | Value |
+|---|---|
+| Root Directory | `./` |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Install Command | `npm install` |
 
-> **Other hosts:** the only host-specific piece is this one function. On Vercel it's
-> `api/spotify-token.ts`; on Netlify a Netlify Function — same ~30 lines, same env vars.
+Then **Settings → Environment Variables** (any files in `api/` are deployed as
+functions automatically — no `vercel.json` needed):
+
+- `SPOTIFY_CLIENT_ID`
+- `SPOTIFY_CLIENT_SECRET`
+- `SPOTIFY_MARKET` = `BE` (optional)
+
+Deploy. Inline playback works; with no env vars set it cleanly falls back to
+"open in Spotify". Cost: well within Vercel's free Hobby tier — the function is hit
+roughly once per hour per visitor, since the browser caches the token until expiry.
+
+> Run the prod function locally with `vercel dev` (Vercel CLI) if you want to exercise
+> `api/spotify-token.js` exactly as deployed; `npm run dev` uses the equivalent Vite proxy.
 
 ## Refreshing the schedule data
 
